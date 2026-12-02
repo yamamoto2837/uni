@@ -471,7 +471,7 @@
 <div class="scrim" id="scrim">
   <div class="modal">
     <div class="mh">
-      <h2>設定 <span style="font-size:11px;color:var(--muted);font-weight:500">版 2026-11-24</span></h2>
+      <h2>設定 <span style="font-size:11px;color:var(--muted);font-weight:500">版 2026-12-03</span></h2>
       <button class="close" id="closeBtn">×</button>
     </div>
     <div class="mb">
@@ -734,11 +734,20 @@ function mergeSdvx(obj){
 }
 
 /* ---------- スコア（CHUNITHM-NET / chunirec 由来） ---------- */
-let scoreByTitle = {};   // norm(曲名)+"_"+難易度 -> スコア（idxで合わない曲の保険）
+// 曲名での照合は「idxで見つからない時の保険」。別の曲のスコアを拾わないように：
+//  ・曲名は記号を消さずに比べる（norm だと「Overhea[r]t」と「Over Heart」が同じになってしまう）
+//  ・定数表に載っている別の曲の idx を持つスコアは使わない
+let scoreByTitle = {};   // 厳密な曲名+"_"+難易度 -> {e, idx}
+const scoreTitleKey = (t,d) => String(t||"").normalize("NFKC").replace(/\s+/g," ").trim()+"_"+d;
 function buildScoreIndex(){
   scoreByTitle={};
-  for(const k in scores){ const e=scores[k]; if(e && e.title) scoreByTitle[norm(e.title)+"_"+e.diff]=e; }
+  for(const k in scores){
+    const e=scores[k]; if(!e || !e.title) continue;
+    const m=k.match(/^i:(.+)_[A-Z]+$/);
+    scoreByTitle[scoreTitleKey(e.title,e.diff)]={e, idx: m ? m[1] : null};
+  }
 }
+let knownIdx = new Set();   // 定数表に載っている曲の idx
 function loadScores(){
   try{const v=localStorage.getItem(LS_SCORE);if(v)scores=JSON.parse(v)||{};}catch(e){scores={};}
   buildScoreIndex();
@@ -752,8 +761,14 @@ function scoreOf(song){
   // 1) 公式の楽曲idx  2) chunirec_id  3) 曲名 の順で自己ベストを引く
   return scores["i:"+String(song.idx)+"_"+song.diff]
       || scores[String(song.chunirec_id)+"_"+song.diff]
-      || scoreByTitle[norm(song.title)+"_"+song.diff]
+      || scoreByTitleOf(song)
       || null;
+}
+function scoreByTitleOf(song){
+  const x = scoreByTitle[scoreTitleKey(song.title, song.diff)];
+  if(!x) return null;
+  if(x.idx!=null && x.idx!==String(song.idx) && knownIdx.has(x.idx)) return null;   // 別の曲のスコア
+  return x.e;
 }
 // ランク文字列 → 4区分の色クラス
 function rankClass(rank){
@@ -789,6 +804,7 @@ function sdvxOrder(s){
 // （定数表は chunisupport.net のデータを使い、同じ配信日の曲はデータの並び＝実装順のまま並べている）
 // 予備の reiwa.f5.si のデータを使っている時だけは並びが実装順と違うことがあるので、sdvx.in の譜面ID順で補う。
 function sortSongs(){
+  knownIdx = new Set(baseSongs.map(s=>String(s.idx)));
   const idxNum = s => { const n = parseInt(s.idx, 10); return isNaN(n) ? Infinity : n; };
   const useSdvx = constSource==="reiwa.f5.si";
   const key = useSdvx ? new Map(baseSongs.map(s=>[s, sdvxOrder(s)])) : null;
