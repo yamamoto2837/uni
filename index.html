@@ -471,7 +471,7 @@
 <div class="scrim" id="scrim">
   <div class="modal">
     <div class="mh">
-      <h2>設定 <span style="font-size:11px;color:var(--muted);font-weight:500">版 2026-12-03</span></h2>
+      <h2>設定 <span style="font-size:11px;color:var(--muted);font-weight:500">版 2026-12-18</span></h2>
       <button class="close" id="closeBtn">×</button>
     </div>
     <div class="mb">
@@ -515,9 +515,34 @@
       <hr style="border:none;border-top:1px solid var(--line);margin:22px 0">
 
       <h3 style="margin-top:0">スコアを読み込み</h3>
-      <p>自己ベスト（スコア・ランク・FC/AJ/AJC）をタイルに表示します。取得元は2通りあります。<b>おすすめは①の公式</b>で、新曲もプレイ直後から反映されます。</p>
+      <p>自己ベスト（スコア・ランク・FC/AJ/AJC）をタイルに表示します。取得元は3通りあります。ChuniSupport を使っているなら<b>⓪が自動で楽</b>です。使っていなければ①の公式がおすすめです。</p>
 
-      <h3>① CHUNITHM-NET（公式）から取得（おすすめ）</h3>
+      <h3>⓪ ChuniSupport から自動取得（いちばん楽）</h3>
+      <p><a href="https://chunisupport.net/" target="_blank" rel="noopener">ChuniSupport</a> にプレイデータを登録していれば、APIトークンを1回貼るだけで、<b>リンカーを開くたびに自動でスコアが更新</b>されます（10分に1回まで）。</p>
+      <details style="margin:6px 0 10px">
+        <summary style="cursor:pointer;color:var(--cyan)">APIトークンの作り方</summary>
+        <ol>
+          <li>ChuniSupport にログインし、設定画面の「APIトークン」で新しいトークンを発行（権限は <b>read</b>）</li>
+          <li>「参照範囲」は、プロフィールを<b>公開</b>しているなら「公開ユーザーのみ（推奨）」のままでOK。<b>非公開</b>にしている場合は、それ以外を選ばないと自分のスコアも取れません</li>
+          <li>表示されたトークンをコピーして、下の欄に貼り付け</li>
+        </ol>
+        <p class="hint">トークンはこの端末のブラウザにだけ保存され、クラウド同期にも含めません。人に見せないでください（ChuniSupport の利用規約で第三者への共有は禁止されています）。</p>
+      </details>
+      <div class="row">
+        <input type="password" id="csToken" placeholder="ChuniSupport の APIトークン" autocomplete="off" autocapitalize="off" spellcheck="false">
+        <button class="btn" id="csSave">保存して取得</button>
+      </div>
+      <div class="row">
+        <button class="btn" id="csNow">今すぐ取得</button>
+        <button class="btn" id="csOff">この端末の自動取得をOFF</button>
+      </div>
+      <p id="csStatus" class="hint"></p>
+      <div id="csFallback" style="display:none">
+        <p class="hint">このリンカーから ChuniSupport に直接アクセスできない場合は、代わりに下のブックマークレットを使ってください。ChuniSupport のページ上で押すと、スコアを取ってこのリンカーを開きます（初回だけトークンを聞かれます）。</p>
+        <p><a class="bmlet" href="javascript:(async()=%3E%7B%20if(!/(%5E%7C%5C.)chunisupport%5C.net$/.test(location.hostname))%7B%20if(confirm(%22ChuniSupport%EF%BC%88chunisupport.net%EF%BC%89%E3%81%AE%E3%83%9A%E3%83%BC%E3%82%B8%E3%81%A7%E5%AE%9F%E8%A1%8C%E3%81%97%E3%81%A6%E3%81%8F%E3%81%A0%E3%81%95%E3%81%84%E3%80%82%5Cn%E4%BB%8A%E3%81%8B%E3%82%89%E9%96%8B%E3%81%8D%E3%81%BE%E3%81%99%E3%81%8B%EF%BC%9F%22))%20location.href=%22https://chunisupport.net/%22;%20return;%20%7D%20const%20LINKER=%22__LINKER__%22;%20const%20b64u=bytes=%3E%7Blet%20bin=%22%22;for(let%20i=0;i%3Cbytes.length;i+=32768)%7Bbin+=String.fromCharCode.apply(null,bytes.subarray(i,i+32768));%7Dreturn%20btoa(bin).replace(/%5C+/g,%22-%22).replace(/%5C//g,%22_%22).replace(/=+$/,%22%22);%7D;%20const%20deliver=async(payload,fileObj,fname,say,info)=%3E%7B%20%20%20if(LINKER)%7B%20%20%20%20%20try%7B%20%20%20%20%20%20%20const%20raw=new%20TextEncoder().encode(JSON.stringify(payload));%20%20%20%20%20%20%20let%20tag=%22j%22,bytes=raw;%20%20%20%20%20%20%20try%7Bif(typeof%20CompressionStream===%22function%22)%7Bconst%20st=new%20Blob(%5Braw%5D).stream().pipeThrough(new%20CompressionStream(%22deflate-raw%22));bytes=new%20Uint8Array(await%20new%20Response(st).arrayBuffer());tag=%22z%22;%7D%7Dcatch(e)%7Bbytes=raw;tag=%22j%22;%7D%20%20%20%20%20%20%20say(info+%22%3Cbr%3E%E2%9C%85%20%E3%83%AA%E3%83%B3%E3%82%AB%E3%83%BC%E3%82%92%E9%96%8B%E3%81%84%E3%81%A6%E8%AA%AD%E3%81%BF%E8%BE%BC%E3%81%BF%E3%81%BE%E3%81%99%E2%80%A6%22);%20%20%20%20%20%20%20location.href=LINKER+%22#import=%22+tag+b64u(bytes);%20%20%20%20%20%20%20return;%20%20%20%20%20%7Dcatch(e)%7B%7D%20%20%20%7D%20%20%20const%20s=JSON.stringify(fileObj);const%20a=document.createElement(%22a%22);%20%20%20try%7Ba.href=window.URL.createObjectURL(new%20Blob(%5Bs%5D,%7Btype:%22application/json%22%7D));%7Dcatch(e)%7Ba.href=%22data:application/json;charset=utf-8,%22+encodeURIComponent(s);%7D%20%20%20a.download=fname;document.body.appendChild(a);a.click();a.remove();%20%20%20say(info+%22%3Cbr%3E%22+fname+%22%20%E3%82%92%E3%83%80%E3%82%A6%E3%83%B3%E3%83%AD%E3%83%BC%E3%83%89%E3%81%97%E3%81%BE%E3%81%97%E3%81%9F%E3%80%82%3Cbr%3E%E3%83%AA%E3%83%B3%E3%82%AB%E3%83%BC%E3%81%AE%E2%9A%99%E8%A8%AD%E5%AE%9A%E3%81%8B%E3%82%89%E8%AA%AD%E3%81%BF%E8%BE%BC%E3%82%93%E3%81%A7%E3%81%8F%E3%81%A0%E3%81%95%E3%81%84%E3%80%82%22);%20%7D;%20const%20DCODE=%7BBAS:%22B%22,ADV:%22A%22,EXP:%22E%22,MAS:%22M%22,ULT:%22U%22%7D;%20const%20TK=%22chuni_linker_cs_token%22;%20let%20box=document.createElement(%22div%22);box.style.cssText=%22position:fixed;z-index:999999;right:14px;top:14px;background:#10131f;color:#e7ecff;font:13px/1.5%20sans-serif;padding:12px%2016px;border-radius:10px;box-shadow:0%208px%2030px%20rgba(0,0,0,.5);border:1px%20solid%20#2a3050;max-width:340px%22;document.body.appendChild(box);const%20say=t=%3E%7Bbox.innerHTML=t;%7D;%20try%7B%20let%20tok=%22%22;%20try%7Btok=localStorage.getItem(TK)%7C%7C%22%22;%7Dcatch(e)%7B%7D%20if(!tok)%7B%20tok=(prompt(%22ChuniSupport%20%E3%81%AE%20API%E3%83%88%E3%83%BC%E3%82%AF%E3%83%B3%E3%82%92%E8%B2%BC%E3%82%8A%E4%BB%98%E3%81%91%E3%81%A6%E3%81%8F%E3%81%A0%E3%81%95%E3%81%84%E3%80%82%5Cn%EF%BC%88%E8%A8%AD%E5%AE%9A%E7%94%BB%E9%9D%A2%E3%81%A7%E7%99%BA%E8%A1%8C%E3%81%97%E3%81%9F%20read%20%E3%81%AE%E3%83%88%E3%83%BC%E3%82%AF%E3%83%B3%E3%80%82%E3%81%93%E3%81%AE%E3%83%96%E3%83%A9%E3%82%A6%E3%82%B6%E3%81%AE%20chunisupport.net%20%E3%81%AB%E3%81%A0%E3%81%91%E4%BF%9D%E5%AD%98%E3%81%95%E3%82%8C%E3%81%BE%E3%81%99%EF%BC%89%22)%7C%7C%22%22).trim();%20if(!tok)%7Bsay(%22%E3%82%AD%E3%83%A3%E3%83%B3%E3%82%BB%E3%83%AB%E3%81%97%E3%81%BE%E3%81%97%E3%81%9F%E3%80%82%22);return;%7D%20%7D%20say(%22ChuniSupport%20%E3%81%8B%E3%82%89%E3%82%B9%E3%82%B3%E3%82%A2%E3%82%92%E5%8F%96%E5%BE%97%E4%B8%AD%E2%80%A6%22);%20let%20r;%20try%7B%20r=await%20fetch(%22https://api.chunisupport.net/compat/chunirec/2.0/records/showall%22,%7Bheaders:%7BAuthorization:%22Bearer%20%22+tok%7D,cache:%22no-store%22%7D);%20%7Dcatch(e)%7B%20say(%22%E9%80%9A%E4%BF%A1%E3%81%A7%E3%81%8D%E3%81%BE%E3%81%9B%E3%82%93%E3%81%A7%E3%81%97%E3%81%9F%E3%80%82%E6%99%82%E9%96%93%E3%82%92%E3%81%8A%E3%81%84%E3%81%A6%E3%82%82%E3%81%86%E4%B8%80%E5%BA%A6%E8%A9%A6%E3%81%97%E3%81%A6%E3%81%8F%E3%81%A0%E3%81%95%E3%81%84%E3%80%82%22);return;%20%7D%20if(r.status===401%7C%7Cr.status===403)%7B%20try%7BlocalStorage.removeItem(TK);%7Dcatch(e)%7B%7D%20say(%22API%E3%83%88%E3%83%BC%E3%82%AF%E3%83%B3%E3%81%8C%E6%AD%A3%E3%81%97%E3%81%8F%E3%81%82%E3%82%8A%E3%81%BE%E3%81%9B%E3%82%93%E3%80%82%E3%82%82%E3%81%86%E4%B8%80%E5%BA%A6%E5%AE%9F%E8%A1%8C%E3%81%97%E3%81%A6%E3%80%81%E3%83%88%E3%83%BC%E3%82%AF%E3%83%B3%E3%82%92%E8%B2%BC%E3%82%8A%E7%9B%B4%E3%81%97%E3%81%A6%E3%81%8F%E3%81%A0%E3%81%95%E3%81%84%E3%80%82%22);return;%20%7D%20if(r.status===404)%7B%20say(%22%E3%83%A6%E3%83%BC%E3%82%B6%E3%83%BC%E3%81%8C%E8%A6%8B%E3%81%A4%E3%81%8B%E3%82%8A%E3%81%BE%E3%81%9B%E3%82%93%E3%80%82%E3%83%97%E3%83%AD%E3%83%95%E3%82%A3%E3%83%BC%E3%83%AB%E3%81%8C%E9%9D%9E%E5%85%AC%E9%96%8B%E3%81%AE%E5%A0%B4%E5%90%88%E3%81%AF%E3%80%81%E3%83%88%E3%83%BC%E3%82%AF%E3%83%B3%E3%81%AE%E3%80%8C%E5%8F%82%E7%85%A7%E7%AF%84%E5%9B%B2%E3%80%8D%E3%82%92%E3%80%8C%E5%85%AC%E9%96%8B%E3%83%A6%E3%83%BC%E3%82%B6%E3%83%BC%E3%81%AE%E3%81%BF%E3%80%8D%E4%BB%A5%E5%A4%96%E3%81%AB%E3%81%97%E3%81%A6%E7%99%BA%E8%A1%8C%E3%81%97%E7%9B%B4%E3%81%97%E3%81%A6%E3%81%8F%E3%81%A0%E3%81%95%E3%81%84%E3%80%82%22);return;%20%7D%20if(r.status===429)%7B%20say(%22%E3%82%A2%E3%82%AF%E3%82%BB%E3%82%B9%E3%81%8C%E5%A4%9A%E3%81%99%E3%81%8E%E3%81%BE%E3%81%99%E3%80%8215%E5%88%86%E3%81%BB%E3%81%A9%E5%BE%85%E3%81%A3%E3%81%A6%E3%81%8B%E3%82%89%E3%82%82%E3%81%86%E4%B8%80%E5%BA%A6%E8%A9%A6%E3%81%97%E3%81%A6%E3%81%8F%E3%81%A0%E3%81%95%E3%81%84%E3%80%82%22);return;%20%7D%20if(!r.ok)%7B%20say(%22%E5%8F%96%E5%BE%97%E3%81%AB%E5%A4%B1%E6%95%97%E3%81%97%E3%81%BE%E3%81%97%E3%81%9F%EF%BC%88%22+r.status+%22%EF%BC%89%E3%80%82%E6%99%82%E9%96%93%E3%82%92%E3%81%8A%E3%81%84%E3%81%A6%E3%82%82%E3%81%86%E4%B8%80%E5%BA%A6%E8%A9%A6%E3%81%97%E3%81%A6%E3%81%8F%E3%81%A0%E3%81%95%E3%81%84%E3%80%82%22);return;%20%7D%20try%7BlocalStorage.setItem(TK,tok);%7Dcatch(e)%7B%7D%20const%20j=await%20r.json();%20const%20recs=Array.isArray(j&&j.records)?j.records:%5B%5D;%20const%20out=%7B%7D;%20for(const%20x%20of%20recs)%7B%20const%20id=String((x&&x.id)%7C%7C%22%22),%20d=String((x&&x.diff)%7C%7C%22%22).toUpperCase(),%20sc=Number(x&&x.score);%20if(!/%5E%5B0-9a-z%5D%7B1,40%7D$/i.test(id)%7C%7C!DCODE%5Bd%5D%7C%7C!Number.isInteger(sc)%7C%7Csc%3C0%7C%7Csc%3E1010000)%20continue;%20const%20aj=x.is_alljustice?(sc%3E=1010000?%22AJC%22:%22AJ%22):(x.is_fullcombo?%22FC%22:%22%22);%20out%5Bid+%22_%22+d%5D=%7Bid,diff:d,score:sc,clr:x.is_clear?%22CLEAR%22:%22%22,aj,title:String(x.title%7C%7C%22%22).slice(0,300)%7D;%20%7D%20const%20v=Object.values(out);%20if(!v.length)%7B%20say(%22%E3%82%B9%E3%82%B3%E3%82%A2%E3%81%8C1%E4%BB%B6%E3%82%82%E3%81%82%E3%82%8A%E3%81%BE%E3%81%9B%E3%82%93%E3%81%A7%E3%81%97%E3%81%9F%E3%80%82ChuniSupport%20%E3%81%AB%E3%83%97%E3%83%AC%E3%82%A4%E3%83%87%E3%83%BC%E3%82%BF%E3%81%8C%E7%99%BB%E9%8C%B2%E3%81%95%E3%82%8C%E3%81%A6%E3%81%84%E3%82%8B%E3%81%8B%E7%A2%BA%E8%AA%8D%E3%81%97%E3%81%A6%E3%81%8F%E3%81%A0%E3%81%95%E3%81%84%E3%80%82%22);return;%20%7D%20const%20info=%22%E2%9C%85%20%E5%8F%96%E5%BE%97%E5%AE%8C%E4%BA%86%EF%BC%9A%22+v.length+%22%20%E8%AD%9C%E9%9D%A2%EF%BC%88AJC%20%22+v.filter(x=%3Ex.aj===%22AJC%22).length+%22%20/%20AJ%20%22+v.filter(x=%3Ex.aj===%22AJ%22).length+%22%20/%20FC%20%22+v.filter(x=%3Ex.aj===%22FC%22).length+%22%EF%BC%89%22;%20await%20deliver(%7Bv:1,kind:%22scores%22,src:%22cs%22,at:Date.now(),rows:v.map(x=%3E%5Bx.id,DCODE%5Bx.diff%5D,x.score,x.clr,x.aj,x.title%5D)%7D,out,%22chunithm-scores.json%22,say,info);%20%7Dcatch(e)%7B%20say(%22%E3%82%A8%E3%83%A9%E3%83%BC:%20%22+e);%20%7D%20%7D)();">📘 ChuniSupportからスコアを取得</a></p>
+      </div>
+
+      <h3>① CHUNITHM-NET（公式）から取得</h3>
       <ol>
         <li>下の「🎮」ボタンを<b>ブックマークバーにドラッグ</b>して登録</li>
         <li><a href="https://new.chunithm-net.com/" target="_blank" rel="noopener">CHUNITHM-NET</a> にログインし、ホーム画面を開く</li>
@@ -862,7 +887,9 @@ async function init(){
     if(!hadCache && !syncToken()) showDataError(String(err));
   }
   refreshSyncStatus();
-  syncPull({silent:true, onEmpty: !songs.length ? ()=>showDataError("クラウドにも定数表データがありません") : null});
+  refreshCsStatus();
+  // クラウドの取り込みが済んでから ChuniSupport の最新スコアを取る（新しい方が残るように）
+  Promise.resolve(syncPull({silent:true, onEmpty: !songs.length ? ()=>showDataError("クラウドにも定数表データがありません") : null})).catch(()=>{}).finally(csAuto);
 }
 
 /* ---------- build sdvx url ---------- */
@@ -1584,7 +1611,7 @@ document.addEventListener("visibilitychange",()=>{
 /* ---------- ブックマークレットから直接受け取る（URLの #import=… ） ----------
    ブックマークレットが取得データを圧縮してURLの # 以降に載せ、リンカーを開く。
    # 以降はサーバーに送られないので、データはブラウザの中だけで受け渡される。 */
-const IMPORT_TRUSTED=/(^|\.)(chunithm-net\.com|sdvx\.in|chunirec\.net)$/;
+const IMPORT_TRUSTED=/(^|\.)(chunithm-net\.com|sdvx\.in|chunirec\.net|chunisupport\.net)$/;
 const DCODE_R={B:"BAS",A:"ADV",E:"EXP",M:"MAS",U:"ULT",W:"WE"};
 const RANK_TH=[[1009000,"SSS+"],[1007500,"SSS"],[1005000,"SS+"],[1000000,"SS"],[990000,"S+"],[975000,"S"],[950000,"AAA"],[925000,"AA"],[900000,"A"],[800000,"BBB"],[700000,"BB"],[600000,"B"],[500000,"C"],[0,"D"]];
 function rankOfScore(s){ for(const [t,r] of RANK_TH){ if(s>=t) return r; } return "D"; }
@@ -1609,7 +1636,7 @@ function buildImport(p){
   if(!p || p.v!==1 || !Array.isArray(p.rows) || p.rows.length>30000) throw new Error("形式が不正");
   const str=(x,max)=>typeof x==="string" && x.length<=max;
   if(p.kind==="scores"){
-    if(p.src!=="net" && p.src!=="rec") throw new Error("取得元が不明");
+    if(p.src!=="net" && p.src!=="rec" && p.src!=="cs") throw new Error("取得元が不明");
     const out={};
     for(const r of p.rows){
       if(!Array.isArray(r)||r.length<5) throw new Error("行が不正");
@@ -1622,9 +1649,9 @@ function buildImport(p){
       const t=str(title,300)?title:"";
       const e={diff,score,rank:rankOfScore(score),clr,aj,src:p.src};
       if(p.src==="net"){ e.idx=key; e.title=t; out["i:"+key+"_"+diff]=e; }
-      else { e.id=key; out[key+"_"+diff]=e; }
+      else { e.id=key; if(t) e.title=t; out[key+"_"+diff]=e; }
     }
-    return {kind:"scores",data:out,count:p.rows.length,label:p.src==="net"?"CHUNITHM-NET":"chunirec"};
+    return {kind:"scores",data:out,count:p.rows.length,label:p.src==="net"?"CHUNITHM-NET":p.src==="cs"?"ChuniSupport":"chunirec"};
   }
   if(p.kind==="map"){
     const out={};
@@ -1724,6 +1751,91 @@ document.getElementById("mapCheck").onclick=()=>{
   html+= r.none.length ? '<p class="hint">'+r.none.slice(0,200).map(s=>escapeHtml(s.title)).join("、")+(r.none.length>200?" …":"")+'</p>' : '<p class="hint">ありません。</p>';
   out.innerHTML=html;
 };
+
+/* ---------- ChuniSupport から自動取得（APIトークン） ---------- */
+// chunirec互換API（showall）で自分の全譜面の自己ベストを取る。返る id は定数表データの chunirec_id と同じ。
+const CS_API = "https://api.chunisupport.net/compat/chunirec/2.0/records/showall";
+const LS_CS_TOKEN = "chuni_cs_token_v1", LS_CS_META = "chuni_cs_meta_v1";
+const CS_INTERVAL = 10*60*1000;      // 自動取得は10分に1回まで（API上限は15分150回）
+const csToken = () => { try{ return localStorage.getItem(LS_CS_TOKEN)||""; }catch(e){ return ""; } };
+const csMeta = () => { try{ return JSON.parse(localStorage.getItem(LS_CS_META)||"{}")||{}; }catch(e){ return {}; } };
+const setCsMeta = m => { try{ localStorage.setItem(LS_CS_META, JSON.stringify(Object.assign(csMeta(), m))); }catch(e){} };
+let csBusy = false;
+function fmtTime(t){ const d=new Date(t); return (d.getMonth()+1)+"/"+d.getDate()+" "+String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0"); }
+function refreshCsStatus(msgHtml){
+  const el=document.getElementById("csStatus"); if(!el) return;
+  const m=csMeta();
+  if(msgHtml) el.innerHTML=msgHtml;
+  else if(!csToken()) el.innerHTML="未設定（この端末では自動取得しません）";
+  else el.innerHTML='<span class="ok">ON</span>'+(m.okAt?"・最終取得 "+fmtTime(m.okAt)+"（"+(m.count||0)+" 譜面）":"");
+  document.getElementById("csFallback").style.display = (m.cors || !csToken()) ? "" : "none";
+}
+// ChuniSupport の記録 → リンカーのスコア形式
+function csToScores(recs){
+  const out={};
+  for(const x of recs){
+    const id=String((x&&x.id)||""), d=String((x&&x.diff)||"").toUpperCase(), sc=Number(x&&x.score);
+    if(!/^[0-9a-z]{1,40}$/i.test(id) || !/^(BAS|ADV|EXP|MAS|ULT)$/.test(d) || !Number.isInteger(sc) || sc<0 || sc>1010000) continue;
+    const aj = x.is_alljustice ? (sc>=1010000 ? "AJC" : "AJ") : (x.is_fullcombo ? "FC" : "");
+    out[id+"_"+d]={diff:d, score:sc, rank:rankOfScore(sc), clr:x.is_clear?"CLEAR":"", aj, src:"cs", id, title:String(x.title||"").slice(0,300)};
+  }
+  return out;
+}
+async function csFetch(opts){
+  opts=opts||{};
+  const tok=csToken(); if(!tok || csBusy) return false;
+  csBusy=true; refreshCsStatus("取得中…");
+  try{
+    let r;
+    const ac=(typeof AbortController==="function")?new AbortController():null;
+    const tm=setTimeout(()=>{ try{ ac&&ac.abort(); }catch(e){} }, 20000);
+    try{ r=await fetch(CS_API, Object.assign({headers:{Authorization:"Bearer "+tok}, cache:"no-store"}, ac?{signal:ac.signal}:{})); }
+    catch(e){
+      // CORS で拒否された時もここに来る（ブラウザは理由を教えてくれない）
+      setCsMeta({cors:true, errAt:Date.now()});
+      refreshCsStatus('<span class="bad">ChuniSupport に接続できませんでした。</span>通信状況を確認してください。何度やってもだめなら、このリンカーからは直接アクセスできない可能性が高いので、下のブックマークレットを使ってください。');
+      if(!opts.silent) toast("ChuniSupport に接続できませんでした", true);
+      return false;
+    } finally { clearTimeout(tm); }
+    const fail=(msg)=>{ setCsMeta({errAt:Date.now()}); refreshCsStatus('<span class="bad">'+msg+'</span>'); if(!opts.silent) toast(msg,true); return false; };
+    if(r.status===401||r.status===403) return fail("APIトークンが正しくありません。貼り直してください");
+    if(r.status===404) return fail("ユーザーが見つかりません。プロフィールが非公開なら、トークンの「参照範囲」を変えて発行し直してください");
+    if(r.status===429) return fail("アクセスが多すぎます。15分ほど待ってから試してください");
+    if(r.status===503) return fail("ChuniSupport がメンテナンス中か、混み合っています");
+    if(!r.ok) return fail("取得に失敗しました（"+r.status+"）");
+    const j=await r.json();
+    const data=csToScores(Array.isArray(j&&j.records)?j.records:[]);
+    const n=Object.keys(data).length;
+    if(!n) return fail("スコアが1件もありませんでした。ChuniSupport にプレイデータが登録されているか確認してください");
+    setCsMeta({okAt:Date.now(), count:n, cors:false});
+    if(JSON.stringify(data)!==JSON.stringify(scores)){       // 変わった時だけ反映・クラウド保存
+      saveScores(data); markChanged("scores"); render();
+      if(!opts.silent) toast("✅ ChuniSupport からスコア "+n+" 譜面を読み込みました");
+    } else if(!opts.silent) toast("スコアは最新です（"+n+" 譜面）");
+    refreshCsStatus();
+    return true;
+  } finally { csBusy=false; }
+}
+function csAuto(){
+  if(!csToken()) return;
+  const m=csMeta();
+  if(Date.now()-Math.max(m.okAt||0, m.errAt||0) < CS_INTERVAL) return;
+  csFetch({silent:true});
+}
+document.getElementById("csSave").onclick=()=>{
+  const v=document.getElementById("csToken").value.trim();
+  if(!v){ toast("トークンを貼り付けてください",true); return; }
+  try{ localStorage.setItem(LS_CS_TOKEN, v); }catch(e){}
+  document.getElementById("csToken").value="";
+  setCsMeta({cors:false, errAt:0});
+  csFetch({silent:false});
+};
+document.getElementById("csNow").onclick=()=>{ if(!csToken()){ toast("先にAPIトークンを保存してください",true); return; } csFetch({silent:false}); };
+document.getElementById("csOff").onclick=()=>{
+  try{ localStorage.removeItem(LS_CS_TOKEN); localStorage.removeItem(LS_CS_META); }catch(e){}
+  refreshCsStatus(); toast("この端末の ChuniSupport 自動取得をOFFにしました");
+};
+document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="visible") csAuto(); });
 
 /* ---------- ブックマークレットのコードをコピー（iPhone/iPad登録用） ---------- */
 function copyText(t){
