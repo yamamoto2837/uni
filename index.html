@@ -90,6 +90,9 @@
   .levhead{display:flex;align-items:center;gap:12px;margin:0 0 12px}
   .levhead .num{font-family:"Zen Dots",sans-serif;font-size:26px;color:#fff;
     text-shadow:0 0 18px rgba(52,231,228,.35)}
+  .levhead .num.dname{font-family:inherit;font-size:19px;font-weight:800;letter-spacing:0;word-break:break-all}
+  .levhead .cnt{font-size:12px;color:var(--muted);flex:none}
+  #designerAlias{width:100%;box-sizing:border-box;min-height:90px;background:#070912;border:1px solid var(--line);border-radius:8px;color:var(--text);font-family:inherit;font-size:14px;line-height:1.6;padding:8px 10px}
   .levhead .rule{flex:1;height:1px;background:linear-gradient(90deg,var(--line),transparent)}
 
   .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(108px,1fr));gap:14px}
@@ -137,6 +140,12 @@
   .jacket.sc::before{content:"";position:absolute;inset:0;background:rgba(0,0,0,.5);z-index:1;pointer-events:none}
   /* 表示モードは描き直さずにクラスの切り替えだけで変える（ランク/スコア/OFF） */
   main.m-off .jacket.sc::before, main.m-off .lamp, main.m-off .rankbig, main.m-off .scorebig{display:none}
+  /* NEW（前回の取り込みから自己ベスト更新・初プレイ）：左上の斜めリボン。スコア表示OFFの時は出さない */
+  .newrib{position:absolute;top:12px;left:-23px;width:86px;transform:rotate(-45deg);background:#ffd400;color:#1a1400;
+    font-family:"Fugaz One",sans-serif;font-size:11px;line-height:17px;letter-spacing:1px;text-align:center;
+    z-index:4;pointer-events:none;box-shadow:0 1px 4px rgba(0,0,0,.6);border-top:1px solid #fff3a6;border-bottom:1px solid #b89600}
+  main.m-off .newrib{display:none}
+  main:not(.m-off) .jacket.isnew .badge{top:56px}
   main.m-rank .scorebig{display:none}
   main.m-score .rankbig{display:none}
   main.m-rank .jacket.sc:not(.rk)::before{display:none}
@@ -307,6 +316,8 @@
     .ttl{display:none}
     .jacket{border-width:2px;border-radius:6px;box-shadow:none}
     .badge{font-size:8px;padding:1px 3px;left:2px;top:2px;border-radius:3px;letter-spacing:0}
+    .newrib{top:6px;left:-16px;width:54px;font-size:8px;line-height:11px;letter-spacing:.5px}
+    main:not(.m-off) .jacket.isnew .badge{display:none}   /* スマホは場所がないので、NEW の時は難易度の文字を隠す（枠の色で分かる） */
     .cst{font-size:9px;padding:0 3px;right:2px;bottom:2px;border-radius:3px}
     .lamp{font-size:8px;padding:1px 3px;left:2px;bottom:2px;border-radius:3px;letter-spacing:0}
     .pf{top:1px;right:1px;gap:0}
@@ -350,7 +361,7 @@
     <div class="controls">
       <label class="search">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
-        <input id="q" type="text" placeholder="曲名・アーティストで検索…" autocomplete="off">
+        <input id="q" type="text" placeholder="曲名・アーティスト・譜面製作者で検索…" autocomplete="off">
       </label>
       <div class="chiprow">
       <div class="diffs" id="diffs">
@@ -394,7 +405,7 @@
     <div class="mb">
       <h3>並び替え</h3>
       <div class="sortrow"><span class="slab">区切り</span>
-        <div id="groupBox" class="genre-box seg"><span class="gchip" data-g="const">定数ごと（14.2 など）</span><span class="gchip" data-g="level">難易度ごと（14・14+ など）</span></div></div>
+        <div id="groupBox" class="genre-box seg"><span class="gchip" data-g="const">定数ごと（14.2 など）</span><span class="gchip" data-g="level">難易度ごと（14・14+ など）</span><span class="gchip" data-g="designer">譜面製作者ごと</span></div></div>
       <div class="sortrow"><span class="slab">順番</span>
         <div id="orderBox" class="genre-box seg"><span class="gchip" data-o="default">標準（実装順）</span><span class="gchip" data-o="desc">スコア高い順</span><span class="gchip" data-o="asc">スコア低い順</span></div></div>
       <p class="hint">それぞれの枠の中で並べ替えます。スコアのない譜面は、どちらの順番でも枠の最後に並びます。</p>
@@ -471,7 +482,7 @@
 <div class="scrim" id="scrim">
   <div class="modal">
     <div class="mh">
-      <h2>設定 <span style="font-size:11px;color:var(--muted);font-weight:500">版 2026-12-18</span></h2>
+      <h2>設定 <span style="font-size:11px;color:var(--muted);font-weight:500">版 2026-12-24</span></h2>
       <button class="close" id="closeBtn">×</button>
     </div>
     <div class="mb">
@@ -502,6 +513,12 @@
       <p>ヘッダーの 📌 で目印モードにすると、色を選んでタイルをタップするだけで目印（旗）を付け外しできます。それぞれの色の名前をここで決められます。</p>
       <div id="pinNames"></div>
       <p class="hint">名前は自動で保存されます（同期ONなら他の端末にも反映）。空欄にすると色の名前になります。</p>
+      <hr style="border:none;border-top:1px solid var(--line);margin:22px 0">
+
+      <h3 style="margin-top:0">譜面製作者の名義をまとめる</h3>
+      <p>絞り込みの並び替えで「譜面製作者ごと」にしたとき、同じ人の別名義を1つの枠にまとめます。1行に1人、<b>まとめた後の名前 = 別名義, 別名義</b> の形で書きます。全角・半角や大文字小文字の違い（＠と@など）は書かなくても自動でまとまります。</p>
+      <textarea id="designerAlias" placeholder="例）ロシェ＠ペンギン = ロシェ@ペンギン, ロシェ＠ペンギン（ゲスト）" spellcheck="false"></textarea>
+      <p class="hint">自動で保存されます（同期ONなら他の端末にも反映）。製作者が分からない譜面は、最後の「譜面製作者が不明」の枠に入ります。</p>
       <hr style="border:none;border-top:1px solid var(--line);margin:22px 0">
 
       <h3 style="margin-top:0">定数表データを読み込み（グリッドが空のとき）</h3>
@@ -651,7 +668,7 @@ let pinMode = false, pinColor = "r";
 let filterPins = null;                 // null=すべて / Set（r,y,b,g,none）
 function loadPins(){
   try{ const d=JSON.parse(localStorage.getItem(LS_PINS)||"null");
-       if(d && typeof d==="object") pinsData={pins:(d.pins&&typeof d.pins==="object")?d.pins:{}, names:(d.names&&typeof d.names==="object")?d.names:{}}; }catch(e){}
+       if(d && typeof d==="object") pinsData={pins:(d.pins&&typeof d.pins==="object")?d.pins:{}, names:(d.names&&typeof d.names==="object")?d.names:{}, alias:typeof d.alias==="string"?d.alias:""}; }catch(e){}
 }
 function savePins(){ try{ localStorage.setItem(LS_PINS, JSON.stringify(pinsData)); }catch(e){} }
 function pinName(k){ const n=(pinsData.names[k]||"").trim(); return n || PIN_COLORS.find(p=>p.k===k).def; }
@@ -669,7 +686,7 @@ function flagsHtml(p){
 const LS_SORT = "chuni_sort_v1";
 let groupMode = "const", orderMode = "default";
 try{ const v=JSON.parse(localStorage.getItem(LS_SORT)||"null");
-  if(v){ if(v.g==="level") groupMode="level"; if(v.o==="desc"||v.o==="asc") orderMode=v.o; } }catch(e){}
+  if(v){ if(v.g==="level"||v.g==="designer") groupMode=v.g; if(v.o==="desc"||v.o==="asc") orderMode=v.o; } }catch(e){}
 function saveSort(){ try{ localStorage.setItem(LS_SORT, JSON.stringify({g:groupMode,o:orderMode})); }catch(e){} }
 // 定数 → 難易度表記（14.0〜14.4 → "14"、14.5〜14.9 → "14+"）
 function levelKey(c){ const t=Math.round(c*10); return Math.floor(t/10) + (t%10>=5 ? "+" : ""); }
@@ -782,6 +799,39 @@ function saveScores(obj){
   buildScoreIndex();
   try{localStorage.setItem(LS_SCORE, JSON.stringify(scores));return true;}catch(e){return false;}
 }
+// スコアを取り込む。前回のスコアと比べて、自己ベスト更新（nw=1, prev=前回の点数）と初プレイ（nw=2）に印を付ける。
+// 印はスコアのデータの中に入れるので、クラウド同期で他の端末にも同じ NEW が出る。次に取り込むと付け直し。
+// （初めての取り込みでは全部が「初プレイ」になってしまうので印を付けない）
+function importScores(data){
+  const hadAny = Object.keys(scores).length>0, oldByKey = scores;
+  const before = new Map();
+  for(const s of baseSongs){ const e=scoreOf(s); if(e) before.set(s, Number(e.score)||0); }
+  for(const k in data){ if(data[k] && typeof data[k]==="object"){ delete data[k].nw; delete data[k].prev; } }
+  const ok = saveScores(data);
+  let up=0, first=0; const seen=new Set();
+  if(hadAny){
+    for(const s of baseSongs){
+      const e=scoreOf(s); if(!e || seen.has(e)) continue;
+      const nv=Number(e.score)||0; if(nv<=0) continue;
+      const ov=before.has(s) ? before.get(s) : 0;
+      if(nv>ov){ seen.add(e); if(ov>0){ e.nw=1; e.prev=ov; up++; } else { e.nw=2; first++; } }
+    }
+    if(!baseSongs.length){
+      // 譜面一覧がまだ無い時は、同じキーのスコア同士で比べる
+      for(const k in scores){ const e=scores[k], nv=Number(e&&e.score)||0, o=oldByKey[k], ov=o?Number(o.score)||0:0;
+        if(nv>ov){ seen.add(e); if(ov>0){ e.nw=1; e.prev=ov; up++; } else { e.nw=2; first++; } } }
+    }
+    if(seen.size) saveScores(scores);
+  }
+  return {ok, up, first, hadAny};
+}
+// 印を除いた中身（同じデータを取り直しただけかの判定用）
+function scoreSig(obj){ return JSON.stringify(obj, (k,v)=> (k==="nw"||k==="prev") ? undefined : v); }
+function newMsg(r){
+  if(!r.hadAny) return "";
+  if(!r.up && !r.first) return "（更新した譜面はありません）";
+  return "（ベスト更新 "+r.up+" 譜面"+(r.first?"・初プレイ "+r.first+" 譜面":"")+"）";
+}
 function scoreOf(song){
   // 1) 公式の楽曲idx  2) chunirec_id  3) 曲名 の順で自己ベストを引く
   return scores["i:"+String(song.idx)+"_"+song.diff]
@@ -853,14 +903,15 @@ function showDataError(extra){
 async function init(){
   sdvxMap = loadMap();
   loadScores();
-  loadPins(); buildPinNames(); buildPinCur();
-  await handleImportHash();   // ブックマークレットから開かれた場合は、受け取ったデータを取り込む
+  loadPins(); buildPinNames(); buildPinCur(); applyDesignerAlias();
   // 1) まずキャッシュがあれば即表示
   let hadCache=false;
   try{
     const c=localStorage.getItem(LS_DATA);
     if(c){ applyConstData(JSON.parse(c), false, c); hadCache=true; }
   }catch(e){}
+  // ブックマークレットから開かれた場合は、受け取ったデータを取り込む（NEW の判定に譜面一覧が要るので定数表の後）
+  await handleImportHash();
   // 2) 最新を取りに行く（成功すれば更新＆キャッシュ）
   try{
     const one = async u => {
@@ -888,6 +939,7 @@ async function init(){
   }
   refreshSyncStatus();
   refreshCsStatus();
+  fetchDesigners(false);
   // クラウドの取り込みが済んでから ChuniSupport の最新スコアを取る（新しい方が残るように）
   Promise.resolve(syncPull({silent:true, onEmpty: !songs.length ? ()=>showDataError("クラウドにも定数表データがありません") : null})).catch(()=>{}).finally(csAuto);
 }
@@ -947,7 +999,7 @@ function render(){
   let shown=0, matched=0;
   for(const s of songs){
     if(!activeDiffs.has(s.diff)) continue;
-    if(q && !(norm(s.title).includes(q) || norm(s.artist||"").includes(q))) continue;
+    if(q && !(norm(s.title).includes(q) || norm(s.artist||"").includes(q) || norm(designerOf(s)).includes(q) || (groupMode==="designer" && norm(designerLabel(designerGroup(s))).includes(q)))) continue;
     if(filterCmin!=null && s.const < filterCmin) continue;
     if(filterCmax!=null && s.const > filterCmax) continue;
     if(activeGenres && !activeGenres.has(s.genre)) continue;
@@ -973,7 +1025,7 @@ function render(){
         if(filterScoreMax!=null && sc.score > filterScoreMax) continue;
       }
     }
-    const key = groupMode==="level" ? levelKey(s.const) : s.const.toFixed(1);
+    const key = groupMode==="level" ? levelKey(s.const) : groupMode==="designer" ? designerGroup(s) : s.const.toFixed(1);
     if(!groups.has(key)) groups.set(key,[]);
     groups.get(key).push(s);
     shown++;
@@ -989,7 +1041,7 @@ function render(){
     st.innerHTML = '<span>表示中 <b>'+shown+'</b> 譜面</span>'+
       '<span>sdvxマッチ <b>'+matched+'</b> / '+shown+'</span>'+
       (filterActive()? '<span style="color:var(--cyan)">● 絞り込み中</span>':'')+
-      (orderMode!=="default"||groupMode!=="const" ? '<span style="color:var(--cyan)">● '+(groupMode==="level"?"難易度ごと":"定数ごと")+(orderMode==="desc"?"・スコア高い順":orderMode==="asc"?"・スコア低い順":"")+'</span>' : '')+
+      (orderMode!=="default"||groupMode!=="const" ? '<span style="color:var(--cyan)">● '+(groupMode==="level"?"難易度ごと":groupMode==="designer"?"譜面製作者ごと":"定数ごと")+(orderMode==="desc"?"・スコア高い順":orderMode==="asc"?"・スコア低い順":"")+'</span>' : '')+
       '<span class="st-hint" style="color:#6b73a0">（未マッチはsdvxトップへフォールバック）</span>';
   }
 
@@ -998,7 +1050,9 @@ function render(){
     return;
   }
 
-  const sortedKeys = [...groups.keys()].sort((a,b)=>groupKeyNum(b)-groupKeyNum(a));
+  const sortedKeys = groupMode==="designer"
+    ? [...groups.keys()].sort((a,b)=> (a===DESIGNER_UNKNOWN)-(b===DESIGNER_UNKNOWN) || designerLabel(a).localeCompare(designerLabel(b),"ja"))
+    : [...groups.keys()].sort((a,b)=>groupKeyNum(b)-groupKeyNum(a));
   // 枠の中をスコアで並べ替え（同点は標準の並び。スコアなしは常に最後）
   if(orderMode!=="default"){
     const dir = orderMode==="desc" ? -1 : 1;
@@ -1019,7 +1073,9 @@ function render(){
     let n=0, html="";
     while(bi<sortedKeys.length && n<budget){
       const k=sortedKeys[bi++], list=groups.get(k);
-      html += '<section class="levblock"><div class="levhead"><span class="num">'+k+'</span><span class="rule"></span></div><div class="grid">';
+      html += groupMode==="designer"
+        ? '<section class="levblock"><div class="levhead"><span class="num dname">'+escapeHtml(designerLabel(k))+'</span><span class="cnt">'+list.length+' 譜面</span><span class="rule"></span></div><div class="grid">'
+        : '<section class="levblock"><div class="levhead"><span class="num">'+k+'</span><span class="rule"></span></div><div class="grid">';
       for(const s of list) html += tileHtml(s, hasMap);
       html += '</div></section>';
       n += list.length;
@@ -1060,10 +1116,11 @@ function tileHtml(s, hasMap){
   }
   const img = escapeAttr(String(s.img||""));
   const pk = escapeAttr(pinKey(s));
-  return '<button class="tile '+cls+(hasMap && !linked?' nolink':'')+'" '+dataAttr+' data-pk="'+pk+'" title="'+escapeAttr(s.title)+' ['+d+']'+(sc?' '+(sc.rank||'')+' '+Number(sc.score).toLocaleString():'')+'">'
-    + '<div class="jacket'+dimClass+'" data-name="'+escapeAttr(s.title)+'">'
+  return '<button class="tile '+cls+(hasMap && !linked?' nolink':'')+'" '+dataAttr+' data-pk="'+pk+'" title="'+escapeAttr(s.title)+' ['+d+']'+(sc?' '+(sc.rank||'')+' '+Number(sc.score).toLocaleString():'')+(designerOf(s)?' ／ 譜面: '+escapeAttr(designerOf(s)):'')+'">'
+    + '<div class="jacket'+dimClass+(sc&&sc.nw?' isnew':'')+'" data-name="'+escapeAttr(s.title)+'">'
       + '<img src="'+jacketCands(img)[0]+'" data-img="'+img+'" loading="lazy" decoding="async" referrerpolicy="no-referrer" alt="">'
       + '<span class="badge '+cls+'">'+d+'</span>'
+      + (sc&&sc.nw ? '<span class="newrib">NEW</span>' : '')
       + '<span class="cst">'+s.const.toFixed(1)+'</span>'
       + flagsHtml(pinsData.pins[pinKey(s)]||"")
       + lamp
@@ -1233,6 +1290,7 @@ document.getElementById("fapply").onclick=()=>{
   groupMode = gsel ? gsel.dataset.g : "const";
   orderMode = osel ? osel.dataset.o : "default";
   saveSort();
+  if(groupMode==="designer" && !Object.keys(designers).length){ toast("譜面製作者のデータを読み込み中…"); fetchDesigners(true); }
   if(orderMode!=="default" && !Object.keys(scores).length) toast("スコアがまだ読み込まれていないので、並びは変わりません", true);
   fscrim.dataset.open="0";
   render();
@@ -1333,9 +1391,10 @@ document.getElementById("scoreFile").onchange=ev=>{
       let txt=fr.result; if(txt.charCodeAt(0)===0xFEFF)txt=txt.slice(1);
       const obj=JSON.parse(txt);
       if(typeof obj!=="object"||Array.isArray(obj))throw new Error("形式が不正");
-      const ok=saveScores(obj);
+      const rr=importScores(obj), ok=rr.ok;
       markChanged("scores");
       const n=Object.keys(obj).length;
+      if(rr.up||rr.first) toast("✅ "+newMsg(rr).replace(/[（）]/g,""));
       // 実際に本ツールの譜面と紐付いた数を数える
       let hit=0; for(const s of songs){ if(scoreOf(s)) hit++; }
       msg.innerHTML='<span class="ok">スコア読み込み成功（'+n+'件・表示中データと一致 '+hit+'）'+(ok?'':'・※保存不可のためタブを閉じると消えます')+'</span>';
@@ -1479,7 +1538,7 @@ async function readGistFile(g,name){
 function localData(kind){
   if(kind==="map") return Object.keys(sdvxRaw).length ? sdvxRaw : null;
   if(kind==="scores") return Object.keys(scores).length ? scores : null;
-  if(kind==="pins") return (Object.keys(pinsData.pins).length || Object.keys(pinsData.names).length || (syncMeta().pinsAt||0)) ? pinsData : null;
+  if(kind==="pins") return (Object.keys(pinsData.pins).length || Object.keys(pinsData.names).length || pinsData.alias || (syncMeta().pinsAt||0)) ? pinsData : null;
   try{ return JSON.parse(lsGet(LS_DATA)||"null"); }catch(e){ return null; }
 }
 // データを手動で読み込んだ時に呼ぶ
@@ -1539,7 +1598,7 @@ async function syncPull(opts){
         if(data==null) continue;
         if(k==="map"){ sdvxRaw=data; persistMap(sdvxRaw); sdvxMap=rekeyMap(sdvxRaw); }
         else if(k==="scores"){ saveScores(data); }
-        else if(k==="pins"){ pinsData={pins:data.pins||{}, names:data.names||{}}; savePins(); buildPinNames(); buildPinCur(); }
+        else if(k==="pins"){ pinsData={pins:data.pins||{}, names:data.names||{}, alias:typeof data.alias==="string"?data.alias:""}; savePins(); buildPinNames(); buildPinCur(); applyDesignerAlias(); designerShown.clear(); if(groupMode==="designer") render(); }
         else { applyConstData(data,true); }
         m[k+"At"]=remoteAt; applied.push(k);
       }else if(localAt>remoteAt && localData(k)!=null){
@@ -1680,9 +1739,11 @@ async function handleImportHash(){
   if(!(IMPORT_TRUSTED.test(ref) && fresh)){
     if(!window.confirm(what+" を受け取りました。読み込みますか？\n（心当たりがない場合は「キャンセル」を押してください）")) { toast("読み込みを取り消しました"); return false; }
   }
-  if(imp.kind==="scores"){ saveScores(imp.data); markChanged("scores"); }
+  let nr=null;
+  if(imp.kind==="scores"){ nr=importScores(imp.data); markChanged("scores"); }
   else { if(imp.mode==="full") replaceSdvxFull(imp.data); else mergeSdvx(imp.data); markChanged("map"); }
-  toast("✅ "+what+"を読み込みました");
+  render();   // 定数表を表示した後に取り込むので描き直す
+  toast("✅ "+what+"を読み込みました"+(nr?newMsg(nr):""));
   if(imp.kind==="map" && imp.bv<2){
     // 古いブックマークレットは同名の別曲（FLOWER と Flower など）を1つにまとめてしまう
     setTimeout(()=>toast("⚠ 古い版のブックマークレットで取得しました。同名の別曲が正しく分かれません。⚙設定から「🔄 対応表を更新」を登録し直して、取得をやり直してください", true), 1800);
@@ -1752,6 +1813,76 @@ document.getElementById("mapCheck").onclick=()=>{
   out.innerHTML=html;
 };
 
+/* ---------- 譜面製作者（ChuniSupport の公開データ。認証なし） ---------- */
+const DESIGNER_URL = "https://static.chunisupport.net/v1/songs.json";
+const LS_DESIGNER = "chuni_designer_v1";
+const DESIGNER_REFRESH = 6*60*60*1000;          // 6時間ごとに取り直す（公開データの更新間隔に合わせる）
+const DESIGNER_UNKNOWN = "\u0000unknown";
+const DIFF_LONG = {BASIC:"BAS",ADVANCED:"ADV",EXPERT:"EXP",MASTER:"MAS",ULTIMA:"ULT"};
+let designers = {};          // "i:公式idx_MAS" / "c:楽曲ID_MAS" → 製作者名
+let designerAt = 0, designerBusy = false;
+try{ const v=JSON.parse(localStorage.getItem(LS_DESIGNER)||"null"); if(v&&v.map){ designers=v.map; designerAt=v.at||0; } }catch(e){}
+function designerOf(s){ return designers["i:"+s.idx+"_"+s.diff] || designers["c:"+s.chunirec_id+"_"+s.diff] || ""; }
+// 表記ゆれ（全角・半角、空白、大文字小文字）をそろえたキー
+const dKey = t => String(t||"").normalize("NFKC").replace(/\s+/g," ").trim().toLowerCase();
+const DESIGNER_NONE = new Set(["","-","?","不明","unknown"]);
+let aliasTo = new Map();      // 別名義のキー → まとめた後の名前
+function applyDesignerAlias(){
+  aliasTo = new Map();
+  const txt = (pinsData && pinsData.alias) || "";
+  for(const line of txt.split(/\r?\n/)){
+    const m = line.split(/[=＝]/); if(m.length<2) continue;
+    const head = m[0].trim(); if(!head) continue;
+    aliasTo.set(dKey(head), head);
+    for(const a of m.slice(1).join("=").split(/[,，、]/)){ const k=dKey(a); if(k) aliasTo.set(k, head); }
+  }
+  const ta=document.getElementById("designerAlias"); if(ta && document.activeElement!==ta) ta.value=txt;
+}
+const designerShown = new Map();   // 区切りのキー → 表示名（最初に見つかった書き方）
+function designerGroup(s){
+  const raw=designerOf(s).trim(); const k0=dKey(raw);
+  if(DESIGNER_NONE.has(k0)) return DESIGNER_UNKNOWN;
+  const head=aliasTo.get(k0);
+  const k = head ? dKey(head) : k0;
+  if(!designerShown.has(k) || head) designerShown.set(k, head || raw);
+  return k;
+}
+function designerLabel(k){ return k===DESIGNER_UNKNOWN ? "（譜面製作者が不明）" : (designerShown.get(k)||k); }
+async function fetchDesigners(force){
+  if(designerBusy) return;
+  if(!force && Date.now()-designerAt < DESIGNER_REFRESH && Object.keys(designers).length) return;
+  designerBusy=true;
+  try{
+    const r=await fetch(DESIGNER_URL,{cache:"no-store"});
+    if(!r.ok) throw new Error("HTTP "+r.status);
+    const j=await r.json();
+    const map={};
+    for(const s of (j&&Array.isArray(j.songs)?j.songs:[])){
+      for(const L in (s.charts||{})){
+        const c=s.charts[L], d=DIFF_LONG[L];
+        if(!c || !d || !c.notes_designer) continue;
+        const name=String(c.notes_designer).slice(0,100);
+        if(s.official_idx!=null) map["i:"+s.official_idx+"_"+d]=name;
+        if(s.id) map["c:"+s.id+"_"+d]=name;
+      }
+    }
+    if(!Object.keys(map).length) throw new Error("空のデータ");
+    const changed = JSON.stringify(map)!==JSON.stringify(designers);
+    designers=map; designerAt=Date.now(); designerShown.clear();
+    try{ localStorage.setItem(LS_DESIGNER, JSON.stringify({at:designerAt,map})); }catch(e){}
+    if(changed && (groupMode==="designer" || document.getElementById("q").value)) render();
+  }catch(e){
+    if(groupMode==="designer" && !Object.keys(designers).length) toast("譜面製作者のデータを読み込めませんでした。時間をおいて開き直してください", true);
+  }finally{ designerBusy=false; }
+}
+document.getElementById("designerAlias").addEventListener("input", debounce(()=>{
+  const v=document.getElementById("designerAlias").value.slice(0,20000);
+  if(v===(pinsData.alias||"")) return;
+  pinsData.alias=v; savePins(); markChanged("pins");
+  applyDesignerAlias(); designerShown.clear();
+  if(groupMode==="designer") render();
+}, 600));
+
 /* ---------- ChuniSupport から自動取得（APIトークン） ---------- */
 // chunirec互換API（showall）で自分の全譜面の自己ベストを取る。返る id は定数表データの chunirec_id と同じ。
 const CS_API = "https://api.chunisupport.net/compat/chunirec/2.0/records/showall";
@@ -1808,9 +1939,9 @@ async function csFetch(opts){
     const n=Object.keys(data).length;
     if(!n) return fail("スコアが1件もありませんでした。ChuniSupport にプレイデータが登録されているか確認してください");
     setCsMeta({okAt:Date.now(), count:n, cors:false});
-    if(JSON.stringify(data)!==JSON.stringify(scores)){       // 変わった時だけ反映・クラウド保存
-      saveScores(data); markChanged("scores"); render();
-      if(!opts.silent) toast("✅ ChuniSupport からスコア "+n+" 譜面を読み込みました");
+    if(scoreSig(data)!==scoreSig(scores)){       // 中身が変わった時だけ反映・クラウド保存（NEW も付け直す）
+      const rr=importScores(data); markChanged("scores"); render();
+      if(!opts.silent || rr.up || rr.first) toast("✅ ChuniSupport からスコア "+n+" 譜面を読み込みました"+newMsg(rr));
     } else if(!opts.silent) toast("スコアは最新です（"+n+" 譜面）");
     refreshCsStatus();
     return true;
